@@ -118,6 +118,7 @@ flowchart TD
 
 ## 7. Project Folder Structure
 
+
 ```text
 selenium-automation-framework-demowebshop/
 ├── Jenkinsfile
@@ -446,15 +447,24 @@ refers to the recipient's own computer.
 
 ### Portfolio evidence screenshots
 
-The following image paths are placeholders for screenshots to add under `docs/images/`. Replace each path with the captured image from your own Jenkins/test run. Keep credentials, private URLs, and other sensitive information out of screenshots.
+The screenshots below show sample ExtentReports output and Jenkins build notifications/results.
+Build details reflect the captured runs and may differ from future executions.
 
-![Jenkins dashboard and pipeline build](docs/images/jenkins-dashboard.png)
+#### ExtentReports
 
-![Jenkins TestNG results summary](docs/images/testng-results.png)
+![ExtentReports execution summary](docs/images/extent-report-summary.png)
 
-![ExtentReports execution summary](docs/images/extent-report.png)
+![ExtentReports test details](docs/images/extent-report-test-details.png)
 
-![Failure screenshot captured by the TestNG listener](docs/images/failure-screenshot.png)
+#### Jenkins email notifications
+
+![Successful Jenkins build email](docs/images/jenkins-success-email.jpeg)
+
+![Failed Jenkins build email](docs/images/jenkins-failure-email.png)
+
+#### Jenkins dashboard
+
+![Jenkins dashboard with TestNG results trend](docs/images/jenkins-dashboard-test-trend.png)
 
 ## 20. Future Enhancements
 
