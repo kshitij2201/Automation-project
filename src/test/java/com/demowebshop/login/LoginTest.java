@@ -16,8 +16,8 @@ import com.demoworkshoputilities.utilities.BaseTest;
 import com.demoworkshoputilities.utilities.JavaUtility;
 import com.demoworkshoputilities.utilities.ScreenshotUtility;
 
-//public class LoginTest extends BaseClass{
-public class LoginTest extends BaseTest{
+public class LoginTest extends BaseClass{
+//public class LoginTest extends BaseTest{
 
 @Test(groups = {"Smoke", "Regression"})
 	public  void loginTestScript() throws InterruptedException, FileNotFoundException, IOException {
