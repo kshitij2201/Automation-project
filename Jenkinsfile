@@ -1,4 +1,4 @@
-// Add Jenkins pipeline
+
 pipeline {
     agent any
 
@@ -27,11 +27,19 @@ pipeline {
         }
     }
 
-
     post {
+        always {
+            echo 'Publishing TestNG Results'
+
+            step([$class: 'Publisher',
+                reportFilenamePattern: '**/testng-results.xml'
+            ])
+        }
+
         success {
             echo 'Build completed successfully!'
         }
+
         failure {
             echo 'Build failed!'
         }
