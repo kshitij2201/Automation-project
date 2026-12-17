@@ -9,6 +9,7 @@ import com.demowebshop.object__repository.RegisterPage;
 import com.demowebshop.object__repository.RegisterResultPage;
 import com.demowebshop.object__repository.WelcomePage;
 import com.demoworkshoputilities.utilities.BaseClass;
+import com.demoworkshoputilities.utilities.BaseTest;
 import com.demoworkshoputilities.utilities.ExcelUtility;
 import com.demoworkshoputilities.utilities.JavaUtility;
 import com.demoworkshoputilities.utilities.ScreenshotUtility;
