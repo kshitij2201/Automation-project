@@ -8,20 +8,24 @@ pipeline {
     }
 
     stages {
+
         stage('Git Checkout') {
             steps {
-                echo 'Source code checkout successful'
+                echo 'Checking out source code from GitHub'
+                checkout scm
             }
         }
 
         stage('Build') {
             steps {
+                echo 'Building Selenium Automation Framework'
                 bat 'mvn clean compile'
             }
         }
 
         stage('Test') {
             steps {
+                echo 'Executing TestNG Automation Tests'
                 bat 'mvn test'
             }
         }
@@ -34,6 +38,12 @@ pipeline {
             step([$class: 'Publisher',
                 reportFilenamePattern: '**/testng-results.xml'
             ])
+
+            junit allowEmptyResults: true,
+                  testResults: '**/target/surefire-reports/*.xml'
+
+            archiveArtifacts artifacts: 'test-output/**, failure_screenshots/**',
+                             allowEmptyArchive: true
         }
 
         success {
@@ -42,6 +52,10 @@ pipeline {
 
         failure {
             echo 'Build failed!'
+        }
+
+        cleanup {
+            echo 'Pipeline execution completed.'
         }
     }
 }
