@@ -452,19 +452,19 @@ Build details reflect the captured runs and may differ from future executions.
 
 #### ExtentReports
 
-![ExtentReports execution summary](docs/images/extent-report-summary.png)
+<img src="docs/images/extent-report-summary.png" alt="ExtentReports execution summary" width="800">
 
-![ExtentReports test details](docs/images/extent-report-test-details.png)
+<img src="docs/images/extent-report-test-details.png" alt="ExtentReports test details" width="800">
 
 #### Jenkins email notifications
 
-![Successful Jenkins build email](docs/images/jenkins-success-email.jpeg)
+<img src="docs/images/jenkins-success-email.jpeg" alt="Successful Jenkins build email" width="320">
 
-![Failed Jenkins build email](docs/images/jenkins-failure-email.png)
+<img src="docs/images/jenkins-failure-email.png" alt="Failed Jenkins build email" width="800">
 
 #### Jenkins dashboard
 
-![Jenkins dashboard with TestNG results trend](docs/images/jenkins-dashboard-test-trend.png)
+<img src="docs/images/jenkins-dashboard-test-trend.png" alt="Jenkins dashboard with TestNG results trend" width="800">
 
 ## 20. Future Enhancements
 
