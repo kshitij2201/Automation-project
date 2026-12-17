@@ -41,13 +41,13 @@ The framework is intended to demonstrate maintainable UI test design and a CI ex
 | Reporting | ExtentReports HTML output via a TestNG listener registered in `testng.xml` |
 | Failure evidence | Listener captures a screenshot when a test fails |
 | Build and test | Maven Compiler/Surefire-based build and TestNG suite execution |
-| CI | Jenkins Declarative Pipeline with build, test, TestNG results publishing, and console notifications |
+| CI | Jenkins Declarative Pipeline with SCM checkout, build, test, TestNG/JUnit publishing, and artifact archiving |
+| Build trigger | GitHub push webhook forwarded to local Jenkins through ngrok |
 
 ### Scope notes
 
 - `CrossBrowserSuite.xml` contains Chrome, Firefox, and Edge parameters, but the current login and registration tests extend `BaseClass`, which reads the browser from the properties file rather than consuming the suite parameter. The suite definition alone therefore does **not** establish working cross-browser execution. Align the test base class with the parameterized setup before relying on that suite.
-- The current Jenkinsfile's `Git Checkout` stage only echoes a message; it does not call `checkout scm`. Source checkout must be supplied by the Jenkins job or multibranch pipeline configuration, or added explicitly to the pipeline.
-- The pipeline prints success/failure messages to the Jenkins console; email notifications and GitHub webhooks are not configured here.
+- Jenkins, ngrok, and the GitHub webhook are configured outside the source tree. Their live status cannot be verified from repository files; the setup and successful push-trigger workflow below are documented from the completed implementation details supplied for this project.
 - Some scenario failure paths print a failure message or catch a timeout without failing the TestNG test through an assertion. Treat the current result checks as demonstration coverage, not as a complete pass/fail oracle; stronger assertions are a planned improvement.
 
 ## 4. Technology Stack
@@ -60,9 +60,9 @@ The framework is intended to demonstrate maintainable UI test design and a CI ex
 | TestNG | 7.12.0 |
 | Apache POI | 6.0.0 |
 | ExtentReports | 5.1.2 |
-| Jenkins | Declarative Pipeline and TestNG Results Plugin integration |
+| Jenkins | Local Windows installation launched from the WAR file; Declarative Pipeline and TestNG Results Plugin integration |
 | Browsers | Chrome, Firefox, and Microsoft Edge driver setup |
-| Source control | Git and GitHub |
+| Source control and trigger | Git, GitHub, GitHub push webhook, and ngrok tunnel to local Jenkins |
 
 The Java dependencies are declared in `pom.xml`. The POM configures Surefire to run `testng.xml`; the Jenkins tool names (`JDK-21` and `Maven-3.9.9`) must exist in the Jenkins global tool configuration.
 
@@ -92,18 +92,29 @@ flowchart TD
     I --> K[Failure screenshot]
     A --> I
     L[Maven Surefire] --> A
-    M[Jenkins Pipeline] --> L
-    N[Jenkins SCM/job configuration] --> M
+    M[GitHub push] --> N[GitHub webhook]
+    N --> O[ngrok tunnel]
+    O --> P[Local Jenkins Pipeline]
+    P --> Q[Git checkout]
+    Q --> L
+    L --> R[TestNG execution]
+    R --> S[TestNG and JUnit results]
+    R --> T[Extent HTML and failure screenshots]
+    S --> U[Publish reports and archive artifacts]
+    T --> U
 ```
 
 ### Execution flow
 
-1. Jenkins obtains the repository from the SCM configuration associated with the job (the current Jenkinsfile does not perform an explicit checkout step).
-2. The pipeline invokes `mvn clean compile`, followed by `mvn test`.
-3. Maven Surefire launches the TestNG suite configured in `pom.xml` (`testng.xml`).
-4. TestNG initializes the browser and test data, then invokes test methods and their page objects.
-5. The listener writes test outcomes to `test-output/ExtentReport.html` and captures a screenshot for failed tests.
-6. Jenkins publishes TestNG result XML files through the configured TestNG Results Plugin and writes the post-build status to the console.
+1. A developer pushes a change to the public GitHub repository.
+2. The GitHub push webhook sends an event to the public ngrok URL, which forwards it to the local Jenkins server.
+3. Jenkins starts the configured Pipeline job and loads its `Jenkinsfile` from SCM.
+4. The `Git Checkout` stage retrieves the latest source with `checkout scm`.
+5. The pipeline invokes `mvn clean compile`, followed by `mvn test`.
+6. Maven Surefire launches the TestNG suite configured in `pom.xml` (`testng.xml`).
+7. TestNG initializes the browser and test data, then invokes test methods and their page objects.
+8. The listener writes test outcomes to `test-output/ExtentReport.html` and captures a screenshot for failed tests.
+9. Jenkins publishes TestNG/JUnit results and archives generated test output and failure screenshots.
 
 ## 7. Project Folder Structure
 
@@ -269,17 +280,47 @@ Surefire is configured in `pom.xml` to use `testng.xml`. To run `smoke.xml`, `re
 
 ## 16. Jenkins CI/CD Integration
 
-The repository contains a Jenkins Declarative Pipeline. Configure Jenkins with:
+Jenkins is installed locally on Windows and launched using the Jenkins WAR file. The Jenkins global tool configuration includes JDK 21 under the name `JDK-21` and Maven 3.9.9 under the name `Maven-3.9.9`. The **TestNG Results Plugin** is installed to publish TestNG execution statistics.
 
-1. JDK tool named `JDK-21` pointing to a Java 21 installation.
-2. Maven tool named `Maven-3.9.9` pointing to Maven 3.9.9.
-3. The **TestNG Results Plugin**, because the pipeline invokes its publisher.
-4. SCM settings on the Jenkins job or multibranch pipeline that point to this GitHub repository. The current Jenkinsfile's `Git Checkout` stage is informational only and does not explicitly check out source code.
-5. A compatible build agent with the required browser installed and the application reachable.
+### Pipeline job configuration
 
-The pipeline currently runs compile and test stages and emits success/failure messages to the Jenkins console. It publishes TestNG XML results in the `post` section. It does not configure email notifications, GitHub webhooks, or Extent report artifact archiving.
+The project has a Jenkins Pipeline job configured with **Pipeline script from SCM**:
 
-### Current Jenkinsfile
+1. Select **Git** as the SCM and enter the public repository URL: `https://github.com/kshitij2201/Automation-project.git`.
+2. Select the repository branch configured for the job.
+3. Set the script path to `Jenkinsfile`.
+4. Ensure the Windows build agent has the configured JDK, Maven, and a supported browser installed.
+5. In **Manage Jenkins → Tools**, configure JDK tool `JDK-21` and Maven tool `Maven-3.9.9`.
+6. Install the **TestNG Results Plugin** so the pipeline can publish TestNG results.
+
+The checked-in [Jenkinsfile](./Jenkinsfile) checks out the source, runs the Maven build and tests, publishes TestNG/JUnit reports, and archives `test-output/**` and `failure_screenshots/**`.
+
+### Jenkins pipeline stages
+
+| Stage / action | Implementation |
+|---|---|
+| Git Checkout | Uses `checkout scm` to retrieve the latest source from the job's SCM configuration |
+| Build | Runs `mvn clean compile` |
+| Test | Runs `mvn test`; Maven Surefire runs the suite specified by `pom.xml` |
+| Post: TestNG | Publishes `**/testng-results.xml` with the TestNG Results Plugin |
+| Post: JUnit | Publishes `**/target/surefire-reports/*.xml` |
+| Post: Archive | Archives generated files under `test-output/` and `failure_screenshots/` |
+| Post: Status | Prints success/failure and pipeline completion messages to the Jenkins console |
+
+### GitHub webhook and ngrok configuration
+
+The public GitHub repository is connected to the locally running Jenkins server using ngrok as the tunnel:
+
+1. Start the local Jenkins WAR on its configured HTTP port (commonly `8080`).
+2. Start ngrok with an HTTP tunnel to that Jenkins port, for example `ngrok http 8080`.
+3. In the Jenkins Pipeline job, enable **GitHub hook trigger for GITScm polling**.
+4. In the GitHub repository, open **Settings → Webhooks → Add webhook**.
+5. Set the payload URL to `https://<your-ngrok-hostname>/github-webhook/`, the content type to `application/json`, and select push events.
+6. Save the webhook and verify its recent delivery status in GitHub. ngrok's public hostname may change between sessions; update the webhook URL when it does.
+
+Do not publish an ngrok authentication token or other credentials in this README or repository. A push to GitHub has been verified to notify ngrok and automatically start a Jenkins pipeline build without manually selecting **Build Now**.
+
+### Checked-in Jenkinsfile
 
 ```groovy
 pipeline {
@@ -293,20 +334,21 @@ pipeline {
     stages {
         stage('Git Checkout') {
             steps {
-                // This stage only logs; configure SCM checkout in Jenkins
-                // or replace the echo with: checkout scm
-                echo 'Source code checkout successful'
+                echo 'Checking out source code from GitHub'
+                checkout scm
             }
         }
 
         stage('Build') {
             steps {
+                echo 'Building Selenium Automation Framework'
                 bat 'mvn clean compile'
             }
         }
 
         stage('Test') {
             steps {
+                echo 'Executing TestNG Automation Tests'
                 bat 'mvn test'
             }
         }
@@ -315,8 +357,16 @@ pipeline {
     post {
         always {
             echo 'Publishing TestNG Results'
+
             step([$class: 'Publisher',
-                  reportFilenamePattern: '**/testng-results.xml'])
+                reportFilenamePattern: '**/testng-results.xml'
+            ])
+
+            junit allowEmptyResults: true,
+                  testResults: '**/target/surefire-reports/*.xml'
+
+            archiveArtifacts artifacts: 'test-output/**, failure_screenshots/**',
+                             allowEmptyArchive: true
         }
         success {
             echo 'Build completed successfully!'
@@ -324,23 +374,39 @@ pipeline {
         failure {
             echo 'Build failed!'
         }
+
+        cleanup {
+            echo 'Pipeline execution completed.'
+        }
     }
 }
 ```
 
-The `bat` steps are Windows-agent commands. On a Linux Jenkins agent, use shell steps (`sh`) instead.
+The `bat` steps target the local Windows Jenkins agent. A Linux agent would require shell steps (`sh`) instead.
 
 ## 17. Jenkins Pipeline Explanation
 
-The configured Jenkins job supplies the source checkout, then the pipeline compiles and tests the project. TestNG XML output is published after the stages complete, and a concise success/failure message is printed to the console.
+The GitHub push event triggers the Jenkins job through ngrok. Jenkins loads the pipeline definition from SCM, checks out the repository, compiles and tests the project, and publishes reports and archives the generated artifacts.
 
 | Stage / section | Purpose |
 |---|---|
-| Git Checkout | Currently prints a message; actual checkout is expected from Jenkins job/SCM configuration |
+| Git Checkout | Retrieves the configured SCM revision with `checkout scm` |
 | Build | Runs `mvn clean compile` |
 | Test | Runs `mvn test`, which uses the configured TestNG suite |
-| `post: always` | Attempts to publish `testng-results.xml` through the TestNG Results Plugin |
-| `post: success` / `post: failure` | Writes the build outcome to the Jenkins console |
+| `post: always` | Publishes TestNG and JUnit results and archives test output and failure screenshots |
+| `post: success` / `post: failure` / `post: cleanup` | Writes build outcome and completion messages to the Jenkins console |
+
+### Automatic build trigger
+
+The verified end-to-end trigger sequence is:
+
+1. A developer pushes code to GitHub.
+2. GitHub sends a push webhook to the configured ngrok public URL.
+3. ngrok forwards the request to local Jenkins.
+4. Jenkins starts a new pipeline build automatically.
+5. Jenkins checks out the latest source code.
+6. Maven compiles the project and runs the TestNG automation suite.
+7. Jenkins publishes the test results and archives the available reports and failure screenshots.
 
 ## 18. How to Clone and Run
 
@@ -372,13 +438,17 @@ Test counts and outcomes depend on the application, configured account, browser,
 | Failure screenshots | `failure_screenshots/` |
 | Jenkins build output | Jenkins job console and published TestNG results |
 
-**Screenshot placeholder:** Add a real report screenshot here after capturing it from an actual run.
+### Portfolio evidence screenshots
 
-```markdown
-![ExtentReports execution summary](docs/images/extent-report-placeholder.png)
-```
+The following image paths are placeholders for screenshots to add under `docs/images/`. Replace each path with the captured image from your own Jenkins/test run. Keep credentials, private URLs, and other sensitive information out of screenshots.
 
-The path above is an example placeholder only; no screenshot asset is currently supplied by this README.
+![Jenkins dashboard and pipeline build](docs/images/jenkins-dashboard.png)
+
+![Jenkins TestNG results summary](docs/images/testng-results.png)
+
+![ExtentReports execution summary](docs/images/extent-report.png)
+
+![Failure screenshot captured by the TestNG listener](docs/images/failure-screenshot.png)
 
 ## 20. Future Enhancements
 
@@ -389,10 +459,9 @@ These are potential improvements, not claims about existing functionality:
 - Move credentials into Jenkins credentials or environment-based configuration.
 - Add explicit Java compiler source/target configuration to the Maven build.
 - Add stronger assertions for login and registration outcomes and fail tests when the expected result is absent.
-- Archive ExtentReports and failure screenshots as Jenkins build artifacts.
 - Add additional user workflows and API-level checks where appropriate.
 - Add structured logging and improve test-data isolation for repeated/parallel runs.
-- Configure GitHub webhook triggers or email notifications if desired.
+- Configure Gmail email notifications for Jenkins build results (the next planned feature).
 
 ## 21. Skills Demonstrated
 
