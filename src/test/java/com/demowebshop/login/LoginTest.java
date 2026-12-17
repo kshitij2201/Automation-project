@@ -29,7 +29,7 @@ public class LoginTest extends BaseClass{
 	        LoginPage lp = new LoginPage(driver);
 	        LoginResultPage lrp = new LoginResultPage(driver);
 	     // Temporary failure to test screenshot capture
-	     // Assert.fail("Testing automatic screenshot capture");
+	        Assert.fail("Testing automatic screenshot capture");
 	        
 	        // Click on Login Link
 	        wp.clickOnLoginLink();
