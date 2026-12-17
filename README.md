@@ -41,7 +41,7 @@ The framework is intended to demonstrate maintainable UI test design and a CI ex
 | Reporting | ExtentReports HTML output via a TestNG listener registered in `testng.xml` |
 | Failure evidence | Listener captures a screenshot when a test fails |
 | Build and test | Maven Compiler/Surefire-based build and TestNG suite execution |
-| CI | Jenkins Declarative Pipeline with SCM checkout, build, test, TestNG/JUnit publishing, and artifact archiving |
+| CI and notifications | Jenkins Declarative Pipeline with SCM checkout, build, test, TestNG/JUnit publishing, artifact archiving, and success/failure/unstable email notifications with the Extent report attached |
 | Build trigger | GitHub push webhook forwarded to local Jenkins through ngrok |
 
 ### Scope notes
@@ -477,7 +477,7 @@ These are potential improvements, not claims about existing functionality:
 - Add stronger assertions for login and registration outcomes and fail tests when the expected result is absent.
 - Add additional user workflows and API-level checks where appropriate.
 - Add structured logging and improve test-data isolation for repeated/parallel runs.
-- Configure Gmail email notifications for Jenkins build results (the next planned feature).
+- Move the email recipient and SMTP configuration into Jenkins-managed settings and credentials.
 
 ## 21. Skills Demonstrated
 
