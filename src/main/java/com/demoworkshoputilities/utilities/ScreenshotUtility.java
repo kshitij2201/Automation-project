@@ -13,32 +13,27 @@ public class ScreenshotUtility {
 
     private WebDriver driver;
 
-    // Constructor
     public ScreenshotUtility(WebDriver driver) {
         this.driver = driver;
     }
 
+    public String captureScreenshot(String screenshotName)
+            throws IOException {
 
-public void captureScreenshot(String screenshotName)
-        throws IOException {
+        TakesScreenshot ts = (TakesScreenshot) driver;
 
-    TakesScreenshot ts = (TakesScreenshot) driver;
+        File src = ts.getScreenshotAs(OutputType.FILE);
 
-    File src = ts.getScreenshotAs(OutputType.FILE);
+        File folder = new File("./failure_screenshots");
 
-    File folder = new File("./failure_screenshots");
+        if (!folder.exists()) {
+            folder.mkdirs();
+        }
 
-    // Create folder if it does not exist
-    if (!folder.exists()) {
-        folder.mkdirs();
+        File trg = new File(folder, screenshotName + ".png");
+
+        FileUtils.copyFile(src, trg);
+
+        return trg.getAbsolutePath();
     }
-
-    File trg = new File(
-        folder, screenshotName + ".png"
-    );
-
-    // Copy screenshot
-    FileUtils.copyFile(src, trg);
-}
-
 }

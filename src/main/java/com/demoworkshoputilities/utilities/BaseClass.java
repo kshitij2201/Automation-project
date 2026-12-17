@@ -67,10 +67,8 @@ public void configureBeforeMethod() throws Exception {
 }
 @AfterMethod(alwaysRun = true)
 public void configureAfterMethod() {
-	System.out.println("terminate after Method");
-	
-	// Close browser
-	wdu.quitBrowser();
+    System.out.println("terminate after Method");
+    wdu.quitBrowser();
 }
 @AfterClass
 public void configureAfterClass() {
