@@ -57,6 +57,7 @@ pipeline {
                     <p>Hello,</p>
 
                     <p>Your Selenium Automation Framework execution completed successfully.</p>
+                    <p>The Extent Report is attached to this email.</p>
 
                     <table border="1" cellpadding="8" cellspacing="0">
                         <tr>
@@ -82,7 +83,8 @@ pipeline {
                     <p>Regards,<br>Jenkins Automation</p>
                 """,
                 to: "kshitijmeshram30@gmail.com",
-                mimeType: 'text/html'
+                mimeType: 'text/html',
+                attachmentsPattern: 'test-output/ExtentReport.html'
             )
         }
 
@@ -97,6 +99,7 @@ pipeline {
                     <p>Hello,</p>
 
                     <p>Your Selenium Automation Framework execution has failed.</p>
+                    <p>The Extent Report is attached to this email.</p>
 
                     <table border="1" cellpadding="8" cellspacing="0">
                         <tr>
@@ -122,7 +125,8 @@ pipeline {
                     <p>Regards,<br>Jenkins Automation</p>
                 """,
                 to: "kshitijmeshram30@gmail.com",
-                mimeType: 'text/html'
+                mimeType: 'text/html',
+                attachmentsPattern: 'test-output/ExtentReport.html'
             )
         }
 
@@ -137,11 +141,13 @@ pipeline {
                     <p>Project: ${env.JOB_NAME}</p>
                     <p>Build Number: ${env.BUILD_NUMBER}</p>
                     <p>Build URL: <a href="${env.BUILD_URL}">View Build</a></p>
+                    <p>The Extent Report is attached to this email.</p>
 
                     <p>Please review the TestNG results.</p>
                 """,
                 to: "kshitijmeshram30@gmail.com",
-                mimeType: 'text/html'
+                mimeType: 'text/html',
+                attachmentsPattern: 'test-output/ExtentReport.html'
             )
         }
 

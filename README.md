@@ -438,6 +438,12 @@ Test counts and outcomes depend on the application, configured account, browser,
 | Failure screenshots | `failure_screenshots/` |
 | Jenkins build output | Jenkins job console and published TestNG results |
 
+The Jenkins pipeline archives `test-output/` for each build and attaches
+`test-output/ExtentReport.html` to success, failure, and unstable build emails. This lets
+recipients download the report without access to the Jenkins server. A clickable web link
+requires Jenkins to be configured with a URL reachable by those recipients; `localhost` only
+refers to the recipient's own computer.
+
 ### Portfolio evidence screenshots
 
 The following image paths are placeholders for screenshots to add under `docs/images/`. Replace each path with the captured image from your own Jenkins/test run. Keep credentials, private URLs, and other sensitive information out of screenshots.
