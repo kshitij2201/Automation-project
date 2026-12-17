@@ -81,7 +81,7 @@ pipeline {
 
                     <p>Regards,<br>Jenkins Automation</p>
                 """,
-                to: "YOUR_EMAIL@gmail.com",
+                to: "kshitijmeshram30@gmail.com",
                 mimeType: 'text/html'
             )
         }
@@ -121,7 +121,7 @@ pipeline {
 
                     <p>Regards,<br>Jenkins Automation</p>
                 """,
-                to: "YOUR_EMAIL@gmail.com",
+                to: "kshitijmeshram30@gmail.com",
                 mimeType: 'text/html'
             )
         }
@@ -140,7 +140,7 @@ pipeline {
 
                     <p>Please review the TestNG results.</p>
                 """,
-                to: "YOUR_EMAIL@gmail.com",
+                to: "kshitijmeshram30@gmail.com",
                 mimeType: 'text/html'
             )
         }
