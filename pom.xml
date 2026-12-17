@@ -9,7 +9,6 @@
     <version>0.0.1-SNAPSHOT</version>
 
     <dependencies>
- <!-- adding this for testing purpose -->
         <!-- Selenium -->
         <dependency>
             <groupId>org.seleniumhq.selenium</groupId>
