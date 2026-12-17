@@ -13,9 +13,9 @@ public class WelcomePage {
     // Step 2: Create constructor
     public WelcomePage(WebDriver driver) {
 
+
         this.driver = driver;
 
-        // Initialize web elements
         PageFactory.initElements(driver, this);
     }
     

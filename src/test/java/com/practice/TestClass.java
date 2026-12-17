@@ -12,10 +12,11 @@ import org.openqa.selenium.WebElement;
 import org.openqa.selenium.chrome.ChromeDriver;
 import org.openqa.selenium.support.ui.Select;
 import org.openqa.selenium.support.ui.WebDriverWait;
+import org.testng.annotations.Test;
 import org.openqa.selenium.support.ui.ExpectedConditions;
 
 public class TestClass {
-
+@Test
     public static void main(String[] args) throws Exception {
 
         WebDriver driver = new ChromeDriver();

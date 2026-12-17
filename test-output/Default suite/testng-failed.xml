@@ -3,19 +3,12 @@
 <suite name="Failed suite [Default suite]" guice-stage="DEVELOPMENT">
   <test thread-count="5" name="Default test(failed)">
     <classes>
-      <class name="com.demowebshop.login.loginTest">
+      <class name="com.demowebshop.login.LoginTestTest">
         <methods>
-          <include name="configBeforeClass"/>
-          <include name="configAfterClass"/>
-          <include name="loginAsUser"/>
-          <include name="configAfterTest"/>
-          <include name="configAfterSuite"/>
-          <include name="configAfterMethod"/>
-          <include name="configBeforeMethod"/>
-          <include name="configBeforeTest"/>
-          <include name="configBeforeSuite"/>
+          <include name="loginTestScriptTest"/>
+          <include name="newUserResgisterTest"/>
         </methods>
-      </class> <!-- com.demowebshop.login.loginTest -->
+      </class> <!-- com.demowebshop.login.LoginTestTest -->
     </classes>
   </test> <!-- Default test(failed) -->
 </suite> <!-- Failed suite [Default suite] -->
